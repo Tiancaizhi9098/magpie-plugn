@@ -36,6 +36,21 @@ test("each package loads its own standalone onProvider entry", async () => {
   }
 });
 
+test("Magpie can show distinct embedded icons before provider login", async () => {
+  const icons = new Set();
+  for (const name of ["anthropic", "openai"]) {
+    const file = new URL("../plugins/uncloak-" + name + "/package.json", import.meta.url);
+    const { magpie } = JSON.parse(await readFile(file, "utf8"));
+    assert.match(magpie.icon, /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/);
+    const svg = Buffer.from(magpie.icon.split(",")[1], "base64").toString("utf8");
+    assert.ok(Buffer.byteLength(svg) <= 1024 * 1024);
+    assert.match(svg, /^<svg\b.*<path\b.*<\/svg>$/s);
+    assert.ok(svg.includes(`<title>${magpie.name}</title>`));
+    icons.add(svg.match(/\bd="([^"]+)"/)[1]);
+  }
+  assert.equal(icons.size, 2);
+});
+
 test("Messages removes CLI and SDK attribution, keeping cache flags, tools and conversation", () => {
   const other = { type: "unknown", text: cc };
   const cached = { ...text("保留规则"), cache_control: { type: "ephemeral", ttl: "1h" } };

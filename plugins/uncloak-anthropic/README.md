@@ -26,7 +26,7 @@ magpie plugin login uncloak-anthropic
 
 专用供应商通过 [Magpie 的供应商 fetch](https://usemagpie.ai/docs/zh/plugins) 发送请求，无需额外代理端口。它只向登录时指定的基地址发送请求，不跟随重定向。
 
-- 使用登录时的 `x-api-key` 和插件标识 `magpie-uncloak-anthropic/1.1.0`。保留 [Anthropic 协议版本和工作区头](https://platform.claude.com/docs/en/api/overview) 以及可用的 `Idempotency-Key`。未收到协议版本时使用 `2023-06-01`。
+- 使用登录时的 `x-api-key` 和插件标识 `magpie-uncloak-anthropic/1.1.1`。保留 [Anthropic 协议版本和工作区头](https://platform.claude.com/docs/en/api/overview) 以及可用的 `Idempotency-Key`。未收到协议版本时使用 `2023-06-01`。
 - 不转发原始 `User-Agent`、`X-App`、`X-Stainless-*`、`X-Claude-*`、`X-Client-*`、浏览器直连标记、Cookie 或客户端凭证。
 - 从 `anthropic-beta` 移除 Claude Code、OAuth、redact-thinking 和 afk-mode 标记。按清理后的请求体判断是否保留诊断、回退额度和一小时缓存标记。其余功能标记保留。
 
@@ -50,3 +50,5 @@ magpie plugin login uncloak-anthropic
 ```
 
 `providers` 只筛选普通中间件处理的路由，空数组表示不限供应商。`stripMetadata` 默认为 `true`，也适用于专用供应商。专用供应商始终清理身份行和请求头。
+
+插件内嵌的 Anthropic 标志来自 [Simple Icons](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/anthropic.svg)，商标归 Anthropic 所有。

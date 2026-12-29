@@ -1,6 +1,6 @@
 {
   "name": "magpie-uncloak-anthropic",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "main": "./index.mjs",
   "type": "module",
   "license": "MIT",
@@ -9,6 +9,7 @@
   "keywords": ["magpie", "magpie-plugin", "middleware", "anthropic"],
   "magpie": {
     "name": "Anthropic Uncloak",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48dGl0bGU+QW50aHJvcGljIFVuY2xvYWs8L3RpdGxlPjxyZWN0IHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgcng9IjciIGZpbGw9IiNDNjVDMzkiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0IDQpIiBmaWxsPSIjZmZmIiBkPSJNMTcuMzA0MSAzLjU0MWgtMy42NzE4bDYuNjk2IDE2LjkxOEgyNFptLTEwLjYwODIgMEwwIDIwLjQ1OWgzLjc0NDJsMS4zNjkzLTMuNTUyN2g3LjAwNTJsMS4zNjkzIDMuNTUyOGgzLjc0NDJMMTAuNTM2MyAzLjU0MDlabS0uMzcxMiAxMC4yMjMyIDIuMjkxNC01Ljk0NTYgMi4yOTE0IDUuOTQ1NloiLz48L3N2Zz4=",
     "summary": {
       "zh": "清理 Messages 中的 Claude Code 归因。选择专用 API Key 供应商后同时清理 HTTP 请求头。",
       "en": "Remove Claude Code attribution from Messages. The optional API key provider also filters HTTP headers."

@@ -90,7 +90,7 @@ function checkHeaders(headers, product, extra) {
       assert.equal(headers[name], undefined, name + " reached the mock API");
     }
   }
-  assert.equal(headers["user-agent"], "magpie-uncloak-" + product + "/1.1.0");
+  assert.equal(headers["user-agent"], "magpie-uncloak-" + product + "/1.1.1");
   assert.equal(headers["idempotency-key"], "retry-1");
   assert.equal(headers["content-type"], "application/json");
 }
