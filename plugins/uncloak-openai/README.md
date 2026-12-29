@@ -14,21 +14,21 @@ magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-openai"
 
 ## 同时清理 HTTP 请求头
 
-请先更新到 1.1.2 或更高版本。已有账号保留原来的地址和模型，无需重新登录。新账号可在 Magpie 中登录「OpenAI Uncloak」，或运行以下命令使用官方接口。
+从 1.2.0 开始，在「供应商」中点「OpenAI Uncloak」，粘贴官方 API Key 并登录即可。点「添加另一个密钥」可以继续添加 Key，每个 Key 的功能相同。也可以在终端运行以下命令，每次输入一个 Key。
 
 ```sh
-magpie plugin login uncloak-openai 1
+magpie plugin login uncloak-openai
 ```
 
-1. 选择「官方 API Key」（命令末尾的 `1`），插件自动使用 `https://api.openai.com/v1`，无需填写地址。
-2. 填写上游模型 ID，多个用逗号分隔。按登录提示提供该上游的 API Key，由 Magpie 保存。插件不会自动取用其他供应商的密钥。
-3. 选择 `uncloak-openai/<模型 ID>`。只有经过该供应商的请求才会重建 HTTP 请求头，路由组中的其他成员和回退路径仍按各自的配置发送。
+插件通过 [OpenAI 的模型列表接口](https://developers.openai.com/api/reference/resources/models/methods/list) 自动分页读取每个 Key 可用的模型。请使用有权读取模型列表的 API Key。旧版官方账号也会自动刷新，点击「重新获取模型」可手动刷新。密钥由 Magpie 保存。
 
-使用兼容服务时，选择「自定义接口 API Key」（命令末尾改为 `2`），填写可信的 API 基地址，例如 `https://example.com/v1`。只允许 HTTPS 或本机回环 HTTP。
+在客户端或路由组中选用 `uncloak-openai/<模型 ID>`。只有经过该供应商的请求才会重建 HTTP 请求头，路由组中的其他成员和回退路径仍按各自的配置发送。
 
-专用供应商通过 [Magpie 的供应商 fetch](https://usemagpie.ai/docs/zh/plugins) 发送请求，无需额外代理端口。它只向登录时保存的基地址发送请求，不跟随重定向。
+原有自定义接口账号沿用已保存的地址和模型。如需新增兼容服务，在插件 Options 中加入 `"showCustomLogin": true`，再选择「自定义接口 API Key」并填写可信地址、模型 ID 和对应密钥。
 
-- 用登录时的 API Key 建立 [Bearer 认证](https://developers.openai.com/api/reference/overview)，将 `User-Agent` 设为 `magpie-uncloak-openai/1.1.2`。保留 Magpie 提供的 `OpenAI-Organization`、`OpenAI-Project`、`OpenAI-Beta` 和 `Idempotency-Key`。
+插件通过 [Magpie 的供应商 fetch](https://usemagpie.ai/docs/zh/plugins) 发送请求，无需额外代理端口。官方账号只访问 `https://api.openai.com/v1`，自定义接口账号只访问登录时保存的地址，均不跟随重定向。
+
+- 用登录时的 API Key 建立 [Bearer 认证](https://developers.openai.com/api/reference/overview)，将 `User-Agent` 设为 `magpie-uncloak-openai/1.2.0`。保留 Magpie 提供的 `OpenAI-Organization`、`OpenAI-Project`、`OpenAI-Beta` 和 `Idempotency-Key`。
 - 不转发原始 `User-Agent`、`Originator`、`Version`、`Session-Id`、`Thread-Id`、`X-Codex-*`、`X-OpenAI-Subagent`、`X-Stainless-*`、`X-Client-*`、Cookie 或客户端凭证。
 
 这是针对 Codex 的独立适配。Magpie 可能重新编码请求或向上游请求流式回复。上游需支持所用 API 和流式响应。如果服务依赖额外定制头或 ChatGPT 订阅登录，请继续使用原供应商。

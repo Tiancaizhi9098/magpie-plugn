@@ -1,6 +1,6 @@
 {
   "name": "magpie-model-prompts",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "description": "一次安装模型提示词、Anthropic Uncloak 和 OpenAI Uncloak，在 Magpie 中独立开关。",
   "type": "module",
   "main": "./index.mjs",

@@ -6,7 +6,8 @@ export const OpenAIUncloak = providerPlugin({
   // Responses is listed first. Chat first keeps both native routes available.
   id: "uncloak-openai", name: "OpenAI Uncloak", npm: "@ai-sdk/openai-compatible",
   also: ["@ai-sdk/openai"],
-  agent: "magpie-uncloak-openai/1.1.2", officialBaseURL: "https://api.openai.com/v1",
+  agent: "magpie-uncloak-openai/1.2.0", officialBaseURL: "https://api.openai.com/v1",
+  modelCursor: "after",
   paths: { "/responses": "responses", "/responses/compact": "responses", "/chat/completions": "chat" },
   onProvider,
   setHeaders(headers, source, _body, key) {

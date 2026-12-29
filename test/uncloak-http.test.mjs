@@ -83,29 +83,94 @@ test("standalone provider packages use the same transport and per-login model ca
   }
 });
 
-test("official logins ask only for models before Magpie collects the API key", async () => {
-  for (const [plugin, baseURL] of [
-    [AnthropicUncloak, "https://api.anthropic.com/v1"], [OpenAIUncloak, "https://api.openai.com/v1"]
-  ]) {
-    const { auth, provider } = await plugin({});
-    const [official, custom] = auth.methods;
-    assert.equal(official.type, "api");
-    assert.deepEqual(official.prompts.map(p => p.key), ["models"]);
-    assert.ok(official.prompts[0].validate(""));
-    const result = await official.authorize({ models: "first，second", baseURL: "https://example.org" });
-    assert.equal(result.type, "success");
-    const account = { type: "api", key: "local-key", metadata: result.metadata };
-    const transport = await auth.loader(async () => account);
+const official = [
+  [AnthropicUncloak, "https://api.anthropic.com/v1", "after_id"],
+  [OpenAIUncloak, "https://api.openai.com/v1", "after"]
+];
+
+test("both providers open a single API key field and accept multiple keys", async () => {
+  for (const [plugin, baseURL] of official) {
+    const { auth } = await plugin({});
+    assert.equal(auth.single, false);
+    assert.equal(auth.methods.length, 1);
+    assert.equal(auth.methods[0].type, "api");
+    assert.equal(auth.methods[0].prompts, undefined);
+    const transport = await auth.loader(async () => ({ type: "api", key: "first" }));
     assert.equal(transport.baseURL, baseURL);
-    const catalog = await provider.models({}, { auth: account });
-    assert.deepEqual(Object.keys(catalog), ["first", "second"]);
-    assert.equal(catalog.first.api.url, baseURL);
+    const { auth: advanced } = await plugin({}, { showCustomLogin: true });
+    const custom = advanced.methods[1];
     assert.deepEqual(custom.prompts.map(p => p.key), ["baseURL", "models"]);
     assert.ok(custom.prompts[0].validate(""));
     assert.equal(custom.prompts[0].validate("https://example.org/v1"), undefined);
-    // A damaged login must never put an existing key on a new destination.
-    await assert.rejects(auth.loader(async () => ({ ...account, metadata: { models: "first" } })));
+    await assert.rejects(auth.loader(async () => ({ type: "api", key: "test", metadata: { models: "old" } })));
   }
+});
+
+test("official lists paginate, deduplicate and stay isolated per key, including old logins", async t => {
+  const requests = [];
+  const signal = new AbortController().signal;
+  t.mock.method(globalThis, "fetch", async (input, init) => {
+    const url = new URL(input);
+    const anthropic = url.hostname === "api.anthropic.com";
+    assert.equal(init.method, "GET");
+    assert.equal(init.redirect, "error");
+    assert.equal(init.signal, signal);
+    const headers = new Headers(init.headers);
+    assert.equal(headers.get("accept"), "application/json");
+    const key = anthropic ? headers.get("x-api-key") : headers.get("authorization").slice(7);
+    if (anthropic) {
+      assert.equal(headers.get("anthropic-version"), "2023-06-01");
+      assert.equal(headers.has("authorization"), false);
+    } else {
+      assert.equal(headers.get("authorization"), "Bearer " + key);
+      assert.equal(headers.has("x-api-key"), false);
+    }
+    requests.push({ key, url: url.href });
+    if (!url.search) return Response.json({
+      data: [{ id: "shared" }], has_more: true, last_id: "shared"
+    });
+    return Response.json({ data: [
+      { id: "shared" }, { id: "only-" + key, display_name: "Model " + key },
+      { id: "__proto__" }, { id: "old", lifecycle: "retired" }, { id: null }
+    ], has_more: false });
+  });
+  for (const [plugin, baseURL, cursor] of official) {
+    const { provider } = await plugin({});
+    const accounts = [{ type: "api", key: "first" }, credentials(baseURL + "/", "second")];
+    const lists = await Promise.all(accounts.map(auth => provider.models({}, { auth, signal })));
+    for (const [i, { key }] of accounts.entries()) {
+      const model = "only-" + key;
+      assert.deepEqual(Object.keys(lists[i]), ["shared", model]);
+      assert.equal(lists[i][model].name, "Model " + key);
+      assert.equal(lists[i][model].api.url, baseURL);
+      assert.deepEqual(requests.filter(r => r.key === key).map(r => r.url), [
+        baseURL + "/models", baseURL + "/models?" + cursor + "=shared"
+      ]);
+    }
+    requests.length = 0;
+  }
+});
+
+test("refresh failures preserve Magpie's last list without returning a partial or another account's list", async t => {
+  const { provider } = await OpenAIUncloak({});
+  const auth = { type: "api", key: "local-key" };
+  const list = () => provider.models({ models: { unrelated: {} } }, { auth });
+  const stub = t.mock.method(globalThis, "fetch", async () => new Response("private", { status: 401 }));
+  assert.deepEqual(await provider.models({}, { auth, local: true }), {});
+  assert.equal(stub.mock.callCount(), 0);
+  await assert.rejects(list(), { signIn: "expired" });
+  for (const status of [403, 429, 500]) {
+    stub.mock.mockImplementation(async () => new Response("private", { status }));
+    await assert.rejects(list(), err => err.message.includes(status) && !err.message.includes("private"));
+  }
+  stub.mock.mockImplementation(async () => Response.json({}));
+  await assert.rejects(list(), /格式/);
+  stub.mock.mockImplementation(async () => Response.json({
+    data: [{ id: "first" }], has_more: true, last_id: "first"
+  }));
+  await assert.rejects(list(), /分页/);
+  stub.mock.mockImplementation(async () => Response.json({ data: [{ id: "restored" }] }));
+  assert.deepEqual(Object.keys(await list()), ["restored"]);
 });
 
 function checkHeaders(headers, product, extra) {
@@ -115,7 +180,7 @@ function checkHeaders(headers, product, extra) {
       assert.equal(headers[name], undefined, name + " reached the mock API");
     }
   }
-  assert.equal(headers["user-agent"], "magpie-uncloak-" + product + "/1.1.2");
+  assert.equal(headers["user-agent"], "magpie-uncloak-" + product + "/1.2.0");
   assert.equal(headers["idempotency-key"], "retry-1");
   assert.equal(headers["content-type"], "application/json");
 }
