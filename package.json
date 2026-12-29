@@ -1,6 +1,7 @@
 {
   "name": "magpie-uncloak-openai",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "main": "./index.mjs",
   "type": "module",
   "license": "MIT",
   "description": "清理 OpenAI Responses 和 Chat Completions 请求体中的 Codex 身份与客户端标识。",
@@ -9,8 +10,8 @@
   "magpie": {
     "name": "OpenAI Uncloak",
     "summary": {
-      "zh": "清理 Responses 和 Chat Completions 里的 Codex 身份前缀与客户端标识，保留业务指令和工具。",
-      "en": "Remove Codex identity prefixes and client identifiers from Responses and Chat Completions requests."
+      "zh": "清理 Responses 和 Chat Completions 中的 Codex 标识。专用 API Key 供应商还会清理 HTTP 请求头。",
+      "en": "Remove Codex attribution from Responses and Chat Completions. The optional API key provider also filters HTTP headers."
     },
     "middleware": "./uncloak-openai.middleware.js",
     "options": { "providers": [], "stripMetadata": true }
