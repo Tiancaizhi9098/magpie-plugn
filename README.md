@@ -26,7 +26,7 @@ magpie plugin login uncloak-openai
 
 专用供应商通过 [Magpie 的供应商 fetch](https://usemagpie.ai/docs/zh/plugins) 发送请求，无需额外代理端口。它只向登录时指定的基地址发送请求，不跟随重定向。
 
-- 用登录时的 API Key 建立 [Bearer 认证](https://developers.openai.com/api/reference/overview)，将 `User-Agent` 设为 `magpie-uncloak-openai/1.1.0`。保留 Magpie 提供的 `OpenAI-Organization`、`OpenAI-Project`、`OpenAI-Beta` 和 `Idempotency-Key`。
+- 用登录时的 API Key 建立 [Bearer 认证](https://developers.openai.com/api/reference/overview)，将 `User-Agent` 设为 `magpie-uncloak-openai/1.1.1`。保留 Magpie 提供的 `OpenAI-Organization`、`OpenAI-Project`、`OpenAI-Beta` 和 `Idempotency-Key`。
 - 不转发原始 `User-Agent`、`Originator`、`Version`、`Session-Id`、`Thread-Id`、`X-Codex-*`、`X-OpenAI-Subagent`、`X-Stainless-*`、`X-Client-*`、Cookie 或客户端凭证。
 
 这是针对 Codex 的独立适配。Magpie 可能重新编码请求或向上游请求流式回复。上游需支持所用 API 和流式响应。如果服务依赖额外定制头或 ChatGPT 订阅登录，请继续使用原供应商。
@@ -49,3 +49,5 @@ magpie plugin login uncloak-openai
 ```
 
 `providers` 只筛选普通中间件处理的路由，空数组表示不限供应商。`stripMetadata` 默认为 `true`，也适用于专用供应商。专用供应商始终清理身份前缀和请求头。
+
+插件内嵌的 OpenAI 标志来自 [Simple Icons](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/openai.svg)，商标归 OpenAI 所有。
