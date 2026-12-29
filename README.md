@@ -1,23 +1,37 @@
 # Magpie 插件
 
-三个插件可以分别安装、启用和卸载。把表中的地址粘贴到 Magpie 的「插件 → 添加插件」。**安装 Uncloak 时请保留地址末尾的分支名**，不带分支名的地址仍安装「模型提示词」。
+**2.4.0 起，安装一次，三个插件分别开关。** 在 Magpie 的「插件 → 添加插件」中粘贴下面的仓库地址。
 
-| 插件 | 用途 | 安装地址 |
-| --- | --- | --- |
-| [Anthropic Uncloak](./plugins/uncloak-anthropic/) | 清理 Messages 里的 Claude Code、Agent SDK 身份行与归因 | `github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic` |
-| [OpenAI Uncloak](./plugins/uncloak-openai/) | 清理 Responses 和 Chat Completions 里的 Codex 身份前缀与客户端标识 | `github:Tiancaizhi9098/magpie-plugn#uncloak-openai` |
-| [模型提示词](#模型提示词) | 按模型和路由组设置系统提示词 | `github:Tiancaizhi9098/magpie-plugn` |
-
-## 安装 Uncloak
-
-也可以在终端按需运行一条或两条命令。
-
-```sh
-magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic"
-magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-openai"
+```text
+https://github.com/Tiancaizhi9098/magpie-plugn
 ```
 
-**1.1.0 加入 HTTP 请求头清理。** 已安装 1.0.0 时先在「已安装」中更新对应插件。两个插件都有以下用法。
+也可以在终端运行一条命令。
+
+```sh
+magpie plugin add github:Tiancaizhi9098/magpie-plugn
+```
+
+安装后打开「插件 → 已安装」，用每一行自己的开关控制。全新安装时三项默认启用。关闭「模型提示词」不会连带关闭两个 Uncloak。
+
+| 已安装的插件 | 用途 | 终端中的名称 |
+| --- | --- | --- |
+| [模型提示词](#模型提示词) | 按模型和路由组设置系统提示词 | `magpie-model-prompts` |
+| [Anthropic Uncloak](./plugins/uncloak-anthropic/) | 清理 Messages 里的 Claude Code、Agent SDK 身份行与归因 | `uncloak-anthropic` |
+| [OpenAI Uncloak](./plugins/uncloak-openai/) | 清理 Responses 和 Chat Completions 里的 Codex 身份前缀与客户端标识 | `uncloak-openai` |
+
+例如，运行 `magpie plugin off uncloak-openai` 只关闭 OpenAI Uncloak，运行 `magpie plugin on uncloak-openai` 再次启用。表中名称适用于从本仓库主分支新装的三个插件。
+
+### 首次安装和升级
+
+- 主包仍叫「模型提示词」。首次加载时，它会调用当前 Magpie 的 `plugin add`，分别注册随仓库下载的两个本地插件目录。无需另装 Node.js 或再下载两个分支。安装命令首次打印的列表可能只有主包，重新打开「已安装」或运行 `magpie plugin list` 可查看完整列表。
+- **从本仓库的 2.3.0 升级**时，更新并启用一次「模型提示词」即可补齐缺少的插件。已经单独安装的 Uncloak 保留原来的来源、设置和开关，不会重复添加。原版提示词配置继续使用。
+- 随包注册的两个目录位于主包内，跟随主包更新。只想停用提示词时请关闭它的开关，保留安装目录。手动移除某个 Uncloak 后，重启或更新不会自动装回。
+- 如需单独恢复某一项，或使用不提供 `MAGPIE_EXE` 的旧版 Magpie，可分别安装 `github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic` 或 `github:Tiancaizhi9098/magpie-plugn#uncloak-openai`。已装的项目无需再装。
+
+## 使用 Uncloak
+
+两个 Uncloak 插件均为 1.1.0。若原来单独装的是 1.0.0，请先在「已安装」中更新对应插件。
 
 | 想要的效果 | 如何使用 |
 | --- | --- |
@@ -45,17 +59,7 @@ magpie plugin login uncloak-openai
 
 插件自动读取本机 Magpie 开放的模型与路由组。你可以为每个模型单独设置系统提示词和插入位置，并在页面顶部统一选择注入频率。无需写 JSON 或填写 API Key。页面跟随 Magpie 的主题、字体与配色。
 
-本仓库收录了 [magpie-model-prompts 2.3.0](https://github.com/Tiancaizhi9098/magpie-model-prompts/tree/0ca3c6567449baf4c851c45b2267228e59210ea4)。**已从原仓库安装的用户无需重复安装。** 两个仓库使用相同的插件名和本机配置文件。
-
-### 从 GitHub 安装（推荐）
-
-先安装并启动 Magpie，配置好你自己的模型供应商。建议 Magpie 0.1.3225 或更新版本。
-
-在终端运行以下命令即可安装。
-
-```sh
-magpie plugin add github:Tiancaizhi9098/magpie-plugn
-```
+基于 [magpie-model-prompts 2.3.0](https://github.com/Tiancaizhi9098/magpie-model-prompts/tree/0ca3c6567449baf4c851c45b2267228e59210ea4)。两个仓库使用相同的提示词插件名和本机配置文件。装好后，在侧栏插件区打开「模型提示词」。
 
 Windows 终端找不到 `magpie` 时，可以使用默认安装路径。
 
@@ -63,11 +67,7 @@ Windows 终端找不到 `magpie` 时，可以使用默认安装路径。
 & "$env:LOCALAPPDATA\Programs\magpie\magpie.com" plugin add github:Tiancaizhi9098/magpie-plugn
 ```
 
-也可以在 Magpie → 插件 → 添加插件中输入 `github:Tiancaizhi9098/magpie-plugn`。装好后，在侧栏插件区打开“模型提示词”。如果页面没有出现，退出并重新打开 Magpie。
-
-插件会识别当前这台电脑上 Magpie 开放的模型。每台电脑保存自己的提示词，不会从 GitHub 下载或上传你的个人提示词。无需另装 Node.js，Magpie 会管理插件所用的 Bun。
-
-使用上面的地址安装后，可在 Magpie 的已安装插件页面获取本仓库主分支的更新。
+每台电脑保存自己的提示词，不会从 GitHub 下载或上传你的个人提示词。
 
 ### Windows 本地安装包
 
@@ -141,9 +141,9 @@ Windows 默认保存位置：
 
 为实现热更新，插件目录还会生成 `runtime.middleware.js` 和 `page/launch.generated.js`；它们含有本机私有数据，已被 Git 忽略。不要上传这些生成文件或本地 `prompts.json`、`service.key`。更新插件会从独立文件重新生成所需缓存。
 
-### 卸载
+## 卸载
 
-在 Magpie 的已安装插件中移除“模型提示词”，或运行 `magpie plugin rm magpie-model-prompts`。卸载会停止追加，不会修改客户端的规则文件。
+完整卸载时，先在「已安装」中移除随包注册的两个 Uncloak，再移除「模型提示词」。若要卸载主包并保留某个 Uncloak，先把该项换成上文对应的独立分支。原本就从独立分支安装的插件不依赖主包目录。
 
 ## 开发验证
 

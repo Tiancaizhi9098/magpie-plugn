@@ -1,7 +1,7 @@
 {
   "name": "magpie-model-prompts",
-  "version": "2.3.0",
-  "description": "为不同模型和路由组设置系统提示词，自定义注入时机和位置。",
+  "version": "2.4.0",
+  "description": "一次安装模型提示词、Anthropic Uncloak 和 OpenAI Uncloak，在 Magpie 中独立开关。",
   "type": "module",
   "main": "./index.mjs",
   "license": "MIT",
@@ -12,7 +12,7 @@
   "scripts": { "test": "node --test test/*.test.mjs" },
   "magpie": {
     "name": "模型提示词",
-    "summary": { "zh": "为不同模型和路由组设置系统提示词，自定义注入时机和位置。", "en": "Set system prompts for individual models and routing groups. Choose when and where to insert them." },
+    "summary": { "zh": "按模型和路由组设置提示词。首次加载时通过 Magpie 注册随包提供的 Anthropic Uncloak 和 OpenAI Uncloak，三个插件可分别开关。", "en": "Set per-model prompts. On first load, Magpie registers the included Anthropic and OpenAI Uncloak plugins. Toggle each separately." },
     "hooks": "./lib/turns.mjs",
     "middleware": "./runtime.middleware.js",
     "page": {

@@ -13,7 +13,7 @@ $pluginRoot = Join-Path $configurationRoot 'magpie\plugins'
 $pluginDestination = Join-Path $pluginRoot 'magpie-model-prompts'
 New-Item -ItemType Directory -Force -Path $pluginDestination | Out-Null
 if ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\') -ne [IO.Path]::GetFullPath($pluginDestination).TrimEnd('\')) {
-    $runtimeEntries = @('package.json','index.mjs','prompts.middleware.js','lib','page','README.md','LICENSE','install.ps1','install.cmd')
+    $runtimeEntries = @('package.json','index.mjs','prompts.middleware.js','lib','page','plugins','README.md','LICENSE','install.ps1','install.cmd')
     foreach ($entryName in $runtimeEntries) {
         $entryPath = Join-Path $PSScriptRoot $entryName
         if (Test-Path -LiteralPath $entryPath) { Copy-Item -LiteralPath $entryPath -Destination $pluginDestination -Recurse -Force }
@@ -31,5 +31,5 @@ for ($attempt = 0; $attempt -lt 20; $attempt++) {
     Start-Sleep -Milliseconds 150
 }
 if (-not $registered) { throw 'Magpie did not register the plugin. Add the destination folder in Plugins manually.' }
-Write-Host 'Installed. Open Magpie > Plugins > Model Prompts.'
+Write-Host 'Open Magpie > Plugins > Installed to check Model Prompts, Anthropic Uncloak and OpenAI Uncloak.'
 Write-Host $pluginDestination
