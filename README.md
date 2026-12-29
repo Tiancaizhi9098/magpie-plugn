@@ -17,7 +17,27 @@ magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic"
 magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-openai"
 ```
 
-两个中间件按**客户端发给 Magpie 的协议**生效，默认跳过订阅账号。比如用 Claude Code 通过 Messages 调用兼容供应商的模型，应安装 Anthropic Uncloak。它们仅清理请求体，保留用户消息、工具和回复，不改写 HTTP 请求头。点击表中的插件名查看具体规则与供应商筛选设置。
+**1.1.0 加入 HTTP 请求头清理。** 已安装 1.0.0 时先在「已安装」中更新对应插件。两个插件都有以下用法。
+
+| 想要的效果 | 如何使用 |
+| --- | --- |
+| 只清理请求体 | 启用插件后继续用原来的 API Key 供应商。网关中间件按客户端协议处理请求体，跳过 Magpie 标识的订阅账号。 |
+| 同时清理请求体和 HTTP 请求头 | 按下面的步骤登录专用供应商，并选用它的模型。原有供应商的请求头不会随插件更新而改变。 |
+
+### 启用 HTTP 请求头清理
+
+在 Magpie 中登录对应插件的供应商，也可以运行以下命令。只需要其中一个时，只登录那一个即可。
+
+```sh
+magpie plugin login uncloak-anthropic
+magpie plugin login uncloak-openai
+```
+
+1. 输入可信上游的 API 基地址，通常以 `/v1` 结尾。官方地址分别为 `https://api.anthropic.com/v1` 和 `https://api.openai.com/v1`。使用兼容服务时填该服务的地址。
+2. 输入实际模型 ID，多个用逗号分隔。按登录提示输入该上游的 API Key。密钥由 Magpie 管理，请勿填在插件 Options 中。
+3. 在客户端或路由组选择 `uncloak-anthropic/<模型 ID>` 或 `uncloak-openai/<模型 ID>`。需要每次都清理时，路由组和回退路径也要使用专用供应商。
+
+专用供应商在最后一次发送前重建请求头。上游能看到插件自己的 `User-Agent`，以及必要的认证、协议和网络信息。它不隐藏 IP，不改变 TLS，也不接管订阅登录。要求原生客户端标识、特定自定义头或不支持流式响应的上游可能不兼容。具体字段见上表的插件说明。
 
 也可从 `main` 下载源码，在「添加插件」中选择 `plugins/uncloak-anthropic` 或 `plugins/uncloak-openai` 文件夹。通过本地目录安装后请保留对应目录。
 
@@ -127,7 +147,7 @@ Windows 默认保存位置：
 
 ## 开发验证
 
-使用 Node.js 20+ 运行 `npm test`。只验证两个 Uncloak 插件时可运行 `node --test test/uncloak.test.mjs`。对话判断与本机编辑服务运行在 Magpie 自带的 Bun 中，网关中间件在 moejs 中执行。
+使用 Node.js 20+ 运行 `npm test`。只验证两个 Uncloak 插件时可运行 `node --test test/uncloak.test.mjs test/uncloak-http.test.mjs`。供应商插件运行在 Magpie 自带的 Bun 中，网关中间件在 moejs 中执行。
 
 两个 Uncloak 插件的源码以 `main` 下的 `plugins/` 为准。发布时，将相应子目录的文件和根目录的 `LICENSE` 同步到同名安装分支的根目录。
 

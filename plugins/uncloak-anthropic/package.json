@@ -1,6 +1,7 @@
 {
   "name": "magpie-uncloak-anthropic",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "main": "./index.mjs",
   "type": "module",
   "license": "MIT",
   "description": "清理 Anthropic Messages 请求体中的 Claude Code 身份行和客户端归因。",
@@ -9,8 +10,8 @@
   "magpie": {
     "name": "Anthropic Uncloak",
     "summary": {
-      "zh": "清理 Messages 系统指令里的 Claude Code 归因与身份行，保留业务指令和工具。",
-      "en": "Remove Claude Code attribution and identity lines from Messages API requests."
+      "zh": "清理 Messages 中的 Claude Code 归因。选择专用 API Key 供应商后同时清理 HTTP 请求头。",
+      "en": "Remove Claude Code attribution from Messages. The optional API key provider also filters HTTP headers."
     },
     "middleware": "./uncloak-anthropic.middleware.js",
     "options": { "providers": [], "stripMetadata": true }

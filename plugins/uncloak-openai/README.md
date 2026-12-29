@@ -1,6 +1,6 @@
 # OpenAI Uncloak
 
-在 Magpie 里用自有 API Key 转发 OpenAI Responses 或 Chat Completions 请求时，清理请求体中的 Codex 身份前缀和客户端标识。无需另填密钥，无运行时依赖。
+清理 OpenAI Responses 或 Chat Completions 请求中的 Codex 标识。继续使用原来的 API Key 供应商时，只清理请求体，无需另填密钥。1.1.0 新增专用供应商，可以同时清理 HTTP 请求头。
 
 ## 安装
 
@@ -12,12 +12,31 @@ magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-openai"
 
 在「已安装」中启用后，发送新的 Responses 或 Chat Completions 请求即可。这里也可以单独停用或卸载它。可以与 [Anthropic Uncloak](https://github.com/Tiancaizhi9098/magpie-plugn/tree/main/plugins/uncloak-anthropic) 和「模型提示词」同时启用。
 
-## 修改范围
+## 同时清理 HTTP 请求头
 
-- 每次路由到供应商时独立判断，跳过 Magpie 标识的订阅账号。
+已安装 1.0.0 的用户先更新插件。登录「OpenAI Uncloak」供应商，或运行
+
+```sh
+magpie plugin login uncloak-openai
+```
+
+1. 填写你信任的 API 基地址，例如 `https://api.openai.com/v1`。不含 `/responses` 或 `/chat/completions`。只允许 HTTPS 或本机回环 HTTP。
+2. 填写上游模型 ID，多个用逗号分隔。按登录提示提供该上游的 API Key，由 Magpie 保存。插件不会自动取用其他供应商的密钥。
+3. 选择 `uncloak-openai/<模型 ID>`。只有经过该供应商的请求才会重建 HTTP 请求头，路由组中的其他成员和回退路径仍按各自的配置发送。
+
+专用供应商通过 [Magpie 的供应商 fetch](https://usemagpie.ai/docs/zh/plugins) 发送请求，无需额外代理端口。它只向登录时指定的基地址发送请求，不跟随重定向。
+
+- 用登录时的 API Key 建立 [Bearer 认证](https://developers.openai.com/api/reference/overview)，将 `User-Agent` 设为 `magpie-uncloak-openai/1.1.0`。保留 Magpie 提供的 `OpenAI-Organization`、`OpenAI-Project`、`OpenAI-Beta` 和 `Idempotency-Key`。
+- 不转发原始 `User-Agent`、`Originator`、`Version`、`Session-Id`、`Thread-Id`、`X-Codex-*`、`X-OpenAI-Subagent`、`X-Stainless-*`、`X-Client-*`、Cookie 或客户端凭证。
+
+这是针对 Codex 的独立适配。Magpie 可能重新编码请求或向上游请求流式回复。上游需支持所用 API 和流式响应。如果服务依赖额外定制头或 ChatGPT 订阅登录，请继续使用原供应商。
+
+## 请求体处理
+
+- 中间件按客户端协议处理，跳过 Magpie 标识的订阅账号。专用供应商还会在发出时检查最终请求体。
 - Responses 检查 `instructions` 和 `input` 中的系统、开发者消息。Chat Completions 检查 `messages` 中的系统、开发者消息。支持字符串和文本块。只去掉行首已知的 Codex 或 Codex CLI 自我介绍，保留后续指令。仅含身份的条目会移除，若整组消息都会被删空则保留该组。
 - 默认根据 Codex 的 `originator` 或已知 `x-codex-*` 字段识别 [Codex 的 client_metadata](https://github.com/openai/codex/blob/main/codex-rs/core/src/responses_metadata.rs)，移除其中的安装、窗口、会话、轮次和子代理标识。其他自定义字段保留。仅有 `session_id` 不会触发清理。
-- 保留用户输入、历史回复、工具、推理参数、`metadata`、`safety_identifier`、`prompt_cache_key` 和 `previous_response_id`。不改写回复，不记录请求，不发起网络请求。
+- 清理规则保留用户输入、历史回复、工具、推理参数、`metadata`、`safety_identifier`、`prompt_cache_key` 和 `previous_response_id`。不改写回复，不记录请求。
 
 例如，`instructions` 中的 `You are Codex, an agent based on GPT-6. 请用中文回复。` 会保留「请用中文回复。」。同一句话放在用户输入里会原样保留。
 
@@ -29,6 +48,4 @@ magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-openai"
 { "providers": ["my-relay"], "stripMetadata": false }
 ```
 
-`providers` 为空数组时不限供应商。默认 `stripMetadata` 为 `true`。如果上游要求保留客户端身份，请将该供应商排除在列表之外或停用插件。
-
-这是针对 Codex 的独立适配。[Magpie 的 onProvider 钩子](https://usemagpie.ai/docs/zh/plugins) 只提供客户端协议的请求体。插件无法修改 HTTP 头，也无法阻止后续转换添加字段。
+`providers` 只筛选普通中间件处理的路由，空数组表示不限供应商。`stripMetadata` 默认为 `true`，也适用于专用供应商。专用供应商始终清理身份前缀和请求头。

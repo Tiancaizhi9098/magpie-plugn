@@ -1,6 +1,6 @@
 # Anthropic Uncloak
 
-在 Magpie 里用自有 API Key 转发 Claude Code 或 Claude Agent SDK 的 Messages 请求时，清理请求体中的客户端身份与归因。无需另填密钥，无运行时依赖。
+清理 Claude Code 或 Claude Agent SDK 的 Messages 请求。继续使用原来的 API Key 供应商时，只清理请求体，无需另填密钥。1.1.0 新增专用供应商，可以同时清理 HTTP 请求头。
 
 ## 安装
 
@@ -12,9 +12,29 @@ magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic"
 
 在「已安装」中启用后，发送新的 Messages 请求即可。这里也可以单独停用或卸载它。可以与 [OpenAI Uncloak](https://github.com/Tiancaizhi9098/magpie-plugn/tree/main/plugins/uncloak-openai) 和「模型提示词」同时启用。
 
-## 修改范围
+## 同时清理 HTTP 请求头
 
-- 仅处理客户端的 Anthropic Messages 格式。每次路由到供应商时独立判断，跳过 Magpie 标识的订阅账号。
+已安装 1.0.0 的用户先更新插件。登录「Anthropic Uncloak」供应商，或运行
+
+```sh
+magpie plugin login uncloak-anthropic
+```
+
+1. 填写你信任的 API 基地址，例如 `https://api.anthropic.com/v1`。不含 `/messages`。只允许 HTTPS 或本机回环 HTTP。
+2. 填写上游模型 ID，多个用逗号分隔。按登录提示提供该上游的 API Key，由 Magpie 保存。插件不会自动取用其他供应商的密钥。
+3. 选择 `uncloak-anthropic/<模型 ID>`。只有经过该供应商的请求才会重建 HTTP 请求头，路由组中的其他成员和回退路径仍按各自的配置发送。
+
+专用供应商通过 [Magpie 的供应商 fetch](https://usemagpie.ai/docs/zh/plugins) 发送请求，无需额外代理端口。它只向登录时指定的基地址发送请求，不跟随重定向。
+
+- 使用登录时的 `x-api-key` 和插件标识 `magpie-uncloak-anthropic/1.1.0`。保留 [Anthropic 协议版本和工作区头](https://platform.claude.com/docs/en/api/overview) 以及可用的 `Idempotency-Key`。未收到协议版本时使用 `2023-06-01`。
+- 不转发原始 `User-Agent`、`X-App`、`X-Stainless-*`、`X-Claude-*`、`X-Client-*`、浏览器直连标记、Cookie 或客户端凭证。
+- 从 `anthropic-beta` 移除 Claude Code、OAuth、redact-thinking 和 afk-mode 标记。按清理后的请求体判断是否保留诊断、回退额度和一小时缓存标记。其余功能标记保留。
+
+这部分参考 [CPA 的 Claude 请求头规则](https://github.com/router-for-me/CLIProxyAPI/blob/main/internal/runtime/executor/claude_executor_request.go)。Magpie 可能重新编码请求或向上游请求流式回复。上游需支持对应 API 和流式响应。如果服务依赖额外定制头或 Claude 订阅登录，请继续使用原供应商。清理不会改变服务商计费。
+
+## 请求体处理
+
+- 中间件按客户端的 Anthropic Messages 格式处理，跳过 Magpie 标识的订阅账号。专用供应商还会在发出时检查最终的 Messages 请求体。
 - 在 `system` 字符串或 `text` 块中移除整行的 Claude Code、Claude Agent SDK 标准身份声明和包含客户端参数的 `x-anthropic-billing-header:` 归因行。保留同一块里的其他行和缓存标记。清理后为空的块或 `system` 会移除。
 - 默认移除符合 Claude Code 设备、账号和会话格式的 `metadata.user_id`，以及字符串形式的 `diagnostics.previous_message_id`。普通业务用户 ID、其余元数据和诊断字段保留。
 - 用户消息、工具调用和结果、模型、推理参数、流式和非流式回复均保持原样。中间件不记录请求，不发起网络请求。
@@ -29,6 +49,4 @@ magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic"
 { "providers": ["my-relay"], "stripMetadata": false }
 ```
 
-`providers` 为空数组时不限供应商。默认 `stripMetadata` 为 `true`。如果上游要求保留客户端身份，请将该供应商排除在列表之外或停用插件。
-
-清理规则参考 [CLIProxyAPI 的 Claude 请求体处理](https://github.com/router-for-me/CLIProxyAPI/blob/main/internal/runtime/executor/claude_executor_cloaking.go)。[Magpie 的 onProvider 钩子](https://usemagpie.ai/docs/zh/plugins) 只提供客户端协议的请求体。插件无法修改 HTTP 头，也无法阻止后续转换添加字段。清理归因行不会改变服务商计费。
+`providers` 只筛选普通中间件处理的路由，空数组表示不限供应商。`stripMetadata` 默认为 `true`，也适用于专用供应商。专用供应商始终清理身份行和请求头。
