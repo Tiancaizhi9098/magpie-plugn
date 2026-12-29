@@ -31,7 +31,7 @@ magpie plugin add github:Tiancaizhi9098/magpie-plugn
 
 ## 使用 Uncloak
 
-两个 Uncloak 插件均为 1.1.1，图标已内嵌，未登录时也能显示。通过仓库地址一次安装的用户，更新「模型提示词」到 2.4.1 即可。通过独立分支安装的用户，请在「已安装」中分别更新对应插件。
+两个 Uncloak 插件均为 1.1.2。通过仓库地址一次安装的用户，更新「模型提示词」到 2.4.2 即可。通过独立分支安装的用户，请在「已安装」中分别更新对应插件。已登录的账号继续使用原来的地址、模型和密钥，无需重新登录。
 
 | 想要的效果 | 如何使用 |
 | --- | --- |
@@ -43,13 +43,15 @@ magpie plugin add github:Tiancaizhi9098/magpie-plugn
 在 Magpie 中登录对应插件的供应商，也可以运行以下命令。只需要其中一个时，只登录那一个即可。
 
 ```sh
-magpie plugin login uncloak-anthropic
-magpie plugin login uncloak-openai
+magpie plugin login uncloak-anthropic 1
+magpie plugin login uncloak-openai 1
 ```
 
-1. 输入可信上游的 API 基地址，通常以 `/v1` 结尾。官方地址分别为 `https://api.anthropic.com/v1` 和 `https://api.openai.com/v1`。使用兼容服务时填该服务的地址。
-2. 输入实际模型 ID，多个用逗号分隔。按登录提示输入该上游的 API Key。密钥由 Magpie 管理，请勿填在插件 Options 中。
+1. 选择「官方 API Key」（终端命令末尾的 `1`）。Anthropic 自动使用 `https://api.anthropic.com/v1`，OpenAI 自动使用 `https://api.openai.com/v1`，不用填写地址。
+2. 输入模型 ID，多个用逗号分隔，再按提示输入对应的 API Key。密钥由 Magpie 管理，请勿填在插件 Options 中。
 3. 在客户端或路由组选择 `uncloak-anthropic/<模型 ID>` 或 `uncloak-openai/<模型 ID>`。需要每次都清理时，路由组和回退路径也要使用专用供应商。
+
+使用兼容服务时，选择「自定义接口 API Key」（命令末尾改为 `2`），再填写可信上游的 API 基地址、模型 ID 和该服务的密钥。
 
 专用供应商在最后一次发送前重建请求头。上游能看到插件自己的 `User-Agent`，以及必要的认证、协议和网络信息。它不隐藏 IP，不改变 TLS，也不接管订阅登录。要求原生客户端标识、特定自定义头或不支持流式响应的上游可能不兼容。具体字段见上表的插件说明。
 

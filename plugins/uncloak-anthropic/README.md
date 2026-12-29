@@ -14,19 +14,21 @@ magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic"
 
 ## 同时清理 HTTP 请求头
 
-已安装 1.0.0 的用户先更新插件。登录「Anthropic Uncloak」供应商，或运行
+请先更新到 1.1.2 或更高版本。已有账号保留原来的地址和模型，无需重新登录。新账号可在 Magpie 中登录「Anthropic Uncloak」，或运行以下命令使用官方接口。
 
 ```sh
-magpie plugin login uncloak-anthropic
+magpie plugin login uncloak-anthropic 1
 ```
 
-1. 填写你信任的 API 基地址，例如 `https://api.anthropic.com/v1`。不含 `/messages`。只允许 HTTPS 或本机回环 HTTP。
+1. 选择「官方 API Key」（命令末尾的 `1`），插件自动使用 `https://api.anthropic.com/v1`，无需填写地址。
 2. 填写上游模型 ID，多个用逗号分隔。按登录提示提供该上游的 API Key，由 Magpie 保存。插件不会自动取用其他供应商的密钥。
 3. 选择 `uncloak-anthropic/<模型 ID>`。只有经过该供应商的请求才会重建 HTTP 请求头，路由组中的其他成员和回退路径仍按各自的配置发送。
 
-专用供应商通过 [Magpie 的供应商 fetch](https://usemagpie.ai/docs/zh/plugins) 发送请求，无需额外代理端口。它只向登录时指定的基地址发送请求，不跟随重定向。
+使用兼容服务时，选择「自定义接口 API Key」（命令末尾改为 `2`），填写可信的 API 基地址，例如 `https://example.com/v1`。只允许 HTTPS 或本机回环 HTTP。
 
-- 使用登录时的 `x-api-key` 和插件标识 `magpie-uncloak-anthropic/1.1.1`。保留 [Anthropic 协议版本和工作区头](https://platform.claude.com/docs/en/api/overview) 以及可用的 `Idempotency-Key`。未收到协议版本时使用 `2023-06-01`。
+专用供应商通过 [Magpie 的供应商 fetch](https://usemagpie.ai/docs/zh/plugins) 发送请求，无需额外代理端口。它只向登录时保存的基地址发送请求，不跟随重定向。
+
+- 使用登录时的 `x-api-key` 和插件标识 `magpie-uncloak-anthropic/1.1.2`。保留 [Anthropic 协议版本和工作区头](https://platform.claude.com/docs/en/api/overview) 以及可用的 `Idempotency-Key`。未收到协议版本时使用 `2023-06-01`。
 - 不转发原始 `User-Agent`、`X-App`、`X-Stainless-*`、`X-Claude-*`、`X-Client-*`、浏览器直连标记、Cookie 或客户端凭证。
 - 从 `anthropic-beta` 移除 Claude Code、OAuth、redact-thinking 和 afk-mode 标记。按清理后的请求体判断是否保留诊断、回退额度和一小时缓存标记。其余功能标记保留。
 

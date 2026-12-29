@@ -34,6 +34,7 @@ function field(key, message, placeholder, parse) {
 
 export function providerPlugin(spec) {
   const { id, name, npm, also = [], paths, onProvider, setHeaders } = spec;
+  const models = field("models", "模型 ID（多个用逗号分隔）", "model-a,model-b", modelIds);
   return async (_input, options = {}) => ({
     async config(cfg) {
       cfg.provider ??= {};
@@ -43,13 +44,23 @@ export function providerPlugin(spec) {
     },
     auth: {
       provider: id,
-      methods: [{
-        type: "api", label: name + " API Key",
-        prompts: [
-          field("baseURL", "API Base URL（含 /v1）", spec.example, baseOf),
-          field("models", "模型 ID（多个用逗号分隔）", "model-a,model-b", modelIds)
-        ]
-      }],
+      methods: [
+        {
+          type: "api", label: "官方 API Key", prompts: [models],
+          async authorize(inputs) {
+            // Magpie collects the key separately. Pin the endpoint to this
+            // login so existing custom accounts never change destinations.
+            return {
+              type: "success",
+              metadata: { baseURL: spec.officialBaseURL, models: modelIds(inputs.models).join(",") }
+            };
+          }
+        },
+        {
+          type: "api", label: "自定义接口 API Key",
+          prompts: [field("baseURL", "自定义 API Base URL（含 /v1）", "https://example.com/v1", baseOf), models]
+        }
+      ],
       async loader(getAuth) {
         const auth = await getAuth();
         if (auth?.type !== "api" || !auth.key) throw new Error("请先在 Magpie 中配置 API Key。");
@@ -59,7 +70,7 @@ export function providerPlugin(spec) {
           async fetch(input, init) {
             const url = new URL(input);
             // Only send the account key to an exact, supported endpoint of
-            // the URL entered at login. A redirect must not forward that key.
+            // the URL saved at login. A redirect must not forward that key.
             const path = Object.keys(paths).find(p => baseURL + p === url.origin + url.pathname);
             if (!path || init.method !== "POST" || url.username || url.password) {
               throw new Error("Uncloak 拒绝向登录地址之外或未支持的接口发送请求。");

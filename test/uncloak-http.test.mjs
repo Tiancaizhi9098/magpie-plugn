@@ -83,6 +83,31 @@ test("standalone provider packages use the same transport and per-login model ca
   }
 });
 
+test("official logins ask only for models before Magpie collects the API key", async () => {
+  for (const [plugin, baseURL] of [
+    [AnthropicUncloak, "https://api.anthropic.com/v1"], [OpenAIUncloak, "https://api.openai.com/v1"]
+  ]) {
+    const { auth, provider } = await plugin({});
+    const [official, custom] = auth.methods;
+    assert.equal(official.type, "api");
+    assert.deepEqual(official.prompts.map(p => p.key), ["models"]);
+    assert.ok(official.prompts[0].validate(""));
+    const result = await official.authorize({ models: "first，second", baseURL: "https://example.org" });
+    assert.equal(result.type, "success");
+    const account = { type: "api", key: "local-key", metadata: result.metadata };
+    const transport = await auth.loader(async () => account);
+    assert.equal(transport.baseURL, baseURL);
+    const catalog = await provider.models({}, { auth: account });
+    assert.deepEqual(Object.keys(catalog), ["first", "second"]);
+    assert.equal(catalog.first.api.url, baseURL);
+    assert.deepEqual(custom.prompts.map(p => p.key), ["baseURL", "models"]);
+    assert.ok(custom.prompts[0].validate(""));
+    assert.equal(custom.prompts[0].validate("https://example.org/v1"), undefined);
+    // A damaged login must never put an existing key on a new destination.
+    await assert.rejects(auth.loader(async () => ({ ...account, metadata: { models: "first" } })));
+  }
+});
+
 function checkHeaders(headers, product, extra) {
   for (const key of Object.keys(source)) {
     const name = key.toLowerCase();
@@ -90,7 +115,7 @@ function checkHeaders(headers, product, extra) {
       assert.equal(headers[name], undefined, name + " reached the mock API");
     }
   }
-  assert.equal(headers["user-agent"], "magpie-uncloak-" + product + "/1.1.1");
+  assert.equal(headers["user-agent"], "magpie-uncloak-" + product + "/1.1.2");
   assert.equal(headers["idempotency-key"], "retry-1");
   assert.equal(headers["content-type"], "application/json");
 }
