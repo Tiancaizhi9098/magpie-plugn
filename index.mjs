@@ -18,7 +18,7 @@ function keepBeta(token, body) {
 
 export const AnthropicUncloak = providerPlugin({
   id: "uncloak-anthropic", name: "Anthropic Uncloak", npm: "@ai-sdk/anthropic",
-  agent: "magpie-uncloak-anthropic/1.1.1", example: "https://api.anthropic.com/v1",
+  agent: "magpie-uncloak-anthropic/1.1.2", officialBaseURL: "https://api.anthropic.com/v1",
   paths: { "/messages": "anthropic", "/messages/count_tokens": "anthropic" },
   onProvider,
   setHeaders(headers, source, body, key) {
