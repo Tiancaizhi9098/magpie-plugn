@@ -1,10 +1,33 @@
-# 模型提示词 · Magpie 插件
+# Magpie 插件
+
+三个插件可以分别安装、启用和卸载。把表中的地址粘贴到 Magpie 的「插件 → 添加插件」。**安装 Uncloak 时请保留地址末尾的分支名**，不带分支名的地址仍安装「模型提示词」。
+
+| 插件 | 用途 | 安装地址 |
+| --- | --- | --- |
+| [Anthropic Uncloak](./plugins/uncloak-anthropic/) | 清理 Messages 里的 Claude Code、Agent SDK 身份行与归因 | `github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic` |
+| [OpenAI Uncloak](./plugins/uncloak-openai/) | 清理 Responses 和 Chat Completions 里的 Codex 身份前缀与客户端标识 | `github:Tiancaizhi9098/magpie-plugn#uncloak-openai` |
+| [模型提示词](#模型提示词) | 按模型和路由组设置系统提示词 | `github:Tiancaizhi9098/magpie-plugn` |
+
+## 安装 Uncloak
+
+也可以在终端按需运行一条或两条命令。
+
+```sh
+magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-anthropic"
+magpie plugin add "github:Tiancaizhi9098/magpie-plugn#uncloak-openai"
+```
+
+两个中间件按**客户端发给 Magpie 的协议**生效，默认跳过订阅账号。比如用 Claude Code 通过 Messages 调用兼容供应商的模型，应安装 Anthropic Uncloak。它们仅清理请求体，保留用户消息、工具和回复，不改写 HTTP 请求头。点击表中的插件名查看具体规则与供应商筛选设置。
+
+也可从 `main` 下载源码，在「添加插件」中选择 `plugins/uncloak-anthropic` 或 `plugins/uncloak-openai` 文件夹。通过本地目录安装后请保留对应目录。
+
+## 模型提示词
 
 插件自动读取本机 Magpie 开放的模型与路由组。你可以为每个模型单独设置系统提示词和插入位置，并在页面顶部统一选择注入频率。无需写 JSON 或填写 API Key。页面跟随 Magpie 的主题、字体与配色。
 
 本仓库收录了 [magpie-model-prompts 2.3.0](https://github.com/Tiancaizhi9098/magpie-model-prompts/tree/0ca3c6567449baf4c851c45b2267228e59210ea4)。**已从原仓库安装的用户无需重复安装。** 两个仓库使用相同的插件名和本机配置文件。
 
-## 从 GitHub 安装（推荐）
+### 从 GitHub 安装（推荐）
 
 先安装并启动 Magpie，配置好你自己的模型供应商。建议 Magpie 0.1.3225 或更新版本。
 
@@ -26,7 +49,7 @@ Windows 终端找不到 `magpie` 时，可以使用默认安装路径。
 
 使用上面的地址安装后，可在 Magpie 的已安装插件页面获取本仓库主分支的更新。
 
-## Windows 本地安装包
+### Windows 本地安装包
 
 解压到任意目录后双击 `install.cmd`。安装器会将插件复制到 `%USERPROFILE%\.config\magpie\plugins\magpie-model-prompts`，并通过 Magpie 的 CLI 注册插件，无需管理员权限。Magpie 不在默认位置时，可在终端指定安装路径。
 
@@ -40,7 +63,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -MagpiePath "D
 
 **2.0.0 更改了保存方式，不读取、不兼容迁移 1.x 的已保存内容。首次更新后，请重新粘贴各模型的提示词。** 后续的 2.x 更新会继续使用独立文件中的内容。
 
-## 使用
+### 使用
 
 1. 打开 Magpie 侧栏插件区的“模型提示词”。首次安装若没有出现，关闭并重新打开 Magpie 窗口。
 2. 左侧选择模型，右侧粘贴它专用的提示词。
@@ -50,7 +73,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -MagpiePath "D
 
 实心圆点代表已配置，空心圆点代表已暂停。清空某个模型的内容并保存即可移除规则。顶部开关控制全部规则，编辑区开关控制当前模型。
 
-### 注入频率
+#### 注入频率
 
 | 选项 | 同一对话依次发送 A、A、B、B、A 时 |
 | --- | --- |
@@ -69,7 +92,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -MagpiePath "D
 
 “首轮及换模型时”会在同一会话再次请求同一模型时，通过本机网关的 `/v1/magpie/route` 查询上一轮实际使用的模型，路由组内换模型也会触发。没有网关会话 ID 或查询不可用时按客户端请求的模型判断，此时无法识别同组内部切换。建议使用支持异步网关钩子和会话路由查询的新版 Magpie。
 
-## 匹配和兼容
+### 匹配和兼容
 
 - 使用 Magpie 路由完成后的供应商 ID 和模型 ID 精确匹配，不会把同名的不同供应商混在一起。
 - 使用完整的路由组 ID（如 `group/development`）发起请求时，组提示词与实际选中的模型提示词一起生效。重试时按本次实际路由和注入频率判断。
@@ -82,7 +105,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -MagpiePath "D
 
 页面打开时并行读取配置和模型目录，可见时每 5 秒刷新目录，内容未变就跳过重绘。只访问本机 HTTP 网关，不发送推理请求，不消耗模型额度。自定义本机网关端口时，可在插件 Options 增加 `gatewayAddress`，例如 `127.0.0.1:3499`。
 
-## 提示词保存与容量
+### 提示词保存与容量
 
 2.0.0 通过插件自带的本机编辑服务保存，绕开 Magpie 页面设置接口的 64 KB 限制。**全部模型合计支持接近 8 MiB 的 JSON 数据**（预留少量元数据空间；按 UTF-8 字节计算）。超出时会提示，不会覆盖之前保存的内容。保存后通常约 1 秒内用于新请求，不需要重启。
 
@@ -98,13 +121,15 @@ Windows 默认保存位置：
 
 为实现热更新，插件目录还会生成 `runtime.middleware.js` 和 `page/launch.generated.js`；它们含有本机私有数据，已被 Git 忽略。不要上传这些生成文件或本地 `prompts.json`、`service.key`。更新插件会从独立文件重新生成所需缓存。
 
-## 卸载
+### 卸载
 
 在 Magpie 的已安装插件中移除“模型提示词”，或运行 `magpie plugin rm magpie-model-prompts`。卸载会停止追加，不会修改客户端的规则文件。
 
 ## 开发验证
 
-使用 Node.js 20+ 运行 `npm test`。对话判断与本机编辑服务运行在 Magpie 自带的 Bun 中，网关中间件在 moejs 中执行。
+使用 Node.js 20+ 运行 `npm test`。只验证两个 Uncloak 插件时可运行 `node --test test/uncloak.test.mjs`。对话判断与本机编辑服务运行在 Magpie 自带的 Bun 中，网关中间件在 moejs 中执行。
+
+两个 Uncloak 插件的源码以 `main` 下的 `plugins/` 为准。发布时，将相应子目录的文件和根目录的 `LICENSE` 同步到同名安装分支的根目录。
 
 ## License
 
